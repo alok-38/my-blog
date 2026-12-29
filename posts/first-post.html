@@ -10,36 +10,1261 @@
 <body>
     <header>
         <nav class="navbar">
-
             <ul>
                 <li><a href="../index.html">Home</a></li>
                 <li><a href="../about.html">About</a></li>
             </ul>
         </nav>
     </header>
-    <main>
 
+    <main>
         <section>
             <h1>How to Set Up a Simple Cybersecurity Home Lab: A Beginner's Guide</h1>
 
             <p>
                 Before we get started, here are a few details about my
-                environment:
+                hardware and software environment. This information will
+                help determine which virtualization tools and virtual
+                machines can run on my system.
             </p>
 
-            <h2>System information</h2>
-            <pre>
-            <code>
-             Chassis: laptop 💻
-    Operating System: Fedora Linux 45 (Workstation Edition)
-              Kernel: Linux 7.3.11-300.fc45.x86_64
-        Architecture: x86-64
-     Hardware Vendor: Acer
-      Hardware Model: Predator PH315-55
-            </code>
-           </pre>
+            <h2>System Information</h2>
+
+            <pre><code>
+Chassis:              Laptop 💻
+Operating System:     Fedora Linux 45 (Workstation Edition)
+Kernel:               Linux 7.3.11-300.fc45.x86_64
+Architecture:         x86-64
+Hardware Vendor:      Acer
+Hardware Model:       Predator PH315-55
+            </code></pre>
+
+            <h2>Hardware Resources</h2>
+
+            <h3>Memory (RAM)</h3>
+
+            <pre><code>
+Total RAM:            15 GiB
+Used RAM:             4.8 GiB
+Free RAM:             5.9 GiB
+Shared RAM:           902 MiB
+Buffer/Cache:         5.8 GiB
+Available RAM:        10 GiB
+            </code></pre>
+
+            <h3>Swap Memory</h3>
+
+            <pre><code>
+Total Swap:           23 GiB
+Used Swap:            0 B
+Free Swap:            23 GiB
+            </code></pre>
+
+            <h3>Storage Information</h3>
+
+            <pre><code>
+Root Partition (/):       752 GiB
+Used Space:                71 GiB
+Available Space:          678 GiB
+Usage:                     10%
+
+Home (/home):             752 GiB
+Used Space:                71 GiB
+Available Space:          678 GiB
+Usage:                     10%
+
+Boot Partition (/boot):   2.0 GiB
+Used Space:               882 MiB
+Available Space:          946 MiB
+Usage:                     49%
+
+EFI Partition:            599 MiB
+Used Space:                21 MiB
+Available Space:          579 MiB
+Usage:                      4%
+            </code></pre>
+
+            <h2>Virtualization Support</h2>
+
+            <h3>CPU Virtualization</h3>
+
+            <pre><code>
+Virtualization Technology: Intel VT-x
+Architecture:              x86-64
+            </code></pre>
+
+            <h3>KVM Kernel Modules</h3>
+
+            <pre><code>
+kvm_intel:   Loaded
+kvm:         Loaded
+irqbypass:   Loaded
+
+KVM Intel Module: 557056 bytes
+KVM Module:       1601536 bytes
+IRQ Bypass:       16384 bytes
+            </code></pre>
+
+            <h2>Home Lab Readiness</h2>
+
+            <p>
+                My system supports hardware virtualization through
+                Intel VT-x, and the required KVM kernel modules are
+                loaded. This makes it suitable for running virtual
+                machines using KVM/QEMU and tools such as virt-manager.
+            </p>
+
+            <p>
+                With approximately 10 GiB of available RAM and 678 GiB
+                of available disk space, I have sufficient resources
+                to start building a basic cybersecurity home lab.
+            </p>
         </section>
 
+        <section>
+            <h2>Let's Set Things Up</h2>
+
+            <p>
+                Now that I have verified that my hardware supports
+                virtualization, the next step is to install and
+                configure the virtualization software on Fedora.
+            </p>
+
+            <p>
+                For this home lab, I will use KVM (Kernel-based Virtual
+                Machine), QEMU, and libvirt. I will also install
+                Virtual Machine Manager (virt-manager), which provides
+                a graphical interface for creating and managing
+                virtual machines.
+            </p>
+
+            <h2>Step 1: Install the Virtualization Packages</h2>
+
+            <p>
+                Fedora provides a predefined package group called
+                <strong>Virtualization</strong>. Installing this group
+                provides the essential tools and components required
+                to create and manage virtual machines.
+            </p>
+
+            <p>
+                First, update the installed packages:
+            </p>
+
+            <pre><code>
+sudo dnf upgrade --refresh
+            </code></pre>
+
+            <p>
+                Next, install the virtualization package group:
+            </p>
+
+            <pre><code>
+sudo dnf install @virtualization
+            </code></pre>
+
+            <p>
+                This installs the core virtualization components,
+                including QEMU, libvirt and the necessary supporting
+                utilities.
+            </p>
+
+            <p>
+                To get a graphical interface for managing virtual
+                machines, install Virtual Machine Manager:
+            </p>
+
+            <pre><code>
+sudo dnf install virt-manager
+            </code></pre>
+
+            <p>
+                Virtual Machine Manager makes it easier to create,
+                configure, start, stop and monitor virtual machines
+                without having to rely entirely on command-line tools.
+            </p>
+
+            <h2>Step 2: Enable and Start the Virtualization Services</h2>
+
+            <p>
+                Installing the packages does not necessarily mean
+                that the virtualization services are running.
+                We need to enable and start the appropriate libvirt
+                services.
+            </p>
+
+            <p>
+                On Fedora installations using the traditional
+                libvirtd service, execute:
+            </p>
+
+            <pre><code>
+sudo systemctl enable --now libvirtd
+            </code></pre>
+
+            <p>
+                The <code>enable</code> option configures the service
+                to start automatically during system boot, while
+                <code>--now</code> starts it immediately.
+            </p>
+
+            <p>
+                If your Fedora installation uses modular libvirt
+                daemons instead of the monolithic libvirtd service,
+                you can enable the QEMU virtualization daemon:
+            </p>
+
+            <pre><code>
+sudo systemctl enable --now virtqemud.socket
+            </code></pre>
+
+            <p>
+                Use the service corresponding to your installation;
+                you do not need to enable both configurations.
+            </p>
+
+            <h2>Step 3: Verify the Installation</h2>
+
+            <p>
+                Once the packages have been installed and the
+                virtualization services have been enabled, verify
+                that libvirt is available.
+            </p>
+
+            <p>
+                Check the libvirt service status (for a traditional
+                libvirtd installation):
+            </p>
+
+            <pre><code>
+sudo systemctl status libvirtd
+            </code></pre>
+
+            <p>
+                Alternatively, check the modular QEMU daemon socket:
+            </p>
+
+            <pre><code>
+sudo systemctl status virtqemud.socket
+            </code></pre>
+
+            <p>
+                Next, check the installed libvirt version:
+            </p>
+
+            <pre><code>
+virsh version
+            </code></pre>
+
+            <p>
+                Finally, check whether KVM is available:
+            </p>
+
+            <pre><code>
+lsmod | grep kvm
+            </code></pre>
+
+            <p>
+                If these checks are successful, the core
+                virtualization environment is installed and ready
+                for further configuration.
+            </p>
+
+        </section>
+        <section>
+            <h2>Step 4: Understanding Virtual Machine Networking</h2>
+
+            <p>
+                Before creating virtual machines, it is important to understand
+                how they will communicate with the host machine, other virtual
+                machines, and external networks such as the internet.
+            </p>
+
+            <p>
+                Libvirt provides virtual networking capabilities that allow
+                virtual machines to communicate with each other and with
+                external networks.
+            </p>
+
+            <h3>Understanding NAT Networking</h3>
+
+            <p>
+                By default, libvirt commonly provides a virtual network named
+                <strong>default</strong>. This network uses Network Address
+                Translation (NAT) to allow virtual machines to access external
+                networks through the Fedora host.
+            </p>
+
+            <p>
+                With NAT networking:
+            </p>
+
+            <ul>
+                <li>Virtual machines can access the internet through the host.</li>
+                <li>Virtual machines can communicate with other machines on the same virtual network.</li>
+                <li>Virtual machines are not directly exposed to the physical network by default.</li>
+                <li>External machines generally cannot initiate connections to virtual machines without additional
+                    configuration.</li>
+            </ul>
+
+            <h3>Inspecting Existing Virtual Networks</h3>
+
+            <p>
+                First, let's check which virtual networks are already
+                configured on the Fedora host.
+            </p>
+
+            <pre><code>
+sudo virsh net-list --all
+    </code></pre>
+
+            <p>
+                The output should look similar to the following if the
+                default network exists:
+            </p>
+
+            <pre><code>
+ Name      State      Autostart   Persistent
+-----------------------------------------------
+ default   active     yes         yes
+    </code></pre>
+
+            <p>
+                The <strong>default</strong> network is commonly configured
+                to use NAT. However, its actual configuration should be
+                inspected before making assumptions.
+            </p>
+
+            <h3>Inspecting the Default Network Configuration</h3>
+
+            <p>
+                To examine the configuration of the default virtual network,
+                execute:
+            </p>
+
+            <pre><code>
+sudo virsh net-dumpxml default
+    </code></pre>
+
+            <p>
+                The output may look similar to this:
+            </p>
+
+            <pre><code>
+&lt;network&gt;
+  &lt;name&gt;default&lt;/name&gt;
+  &lt;forward mode='nat'/&gt;
+  &lt;bridge name='virbr0' stp='on' delay='0'/&gt;
+  &lt;ip address='192.168.122.1' netmask='255.255.255.0'&gt;
+    &lt;dhcp&gt;
+      &lt;range start='192.168.122.2'
+             end='192.168.122.254'/&gt;
+    &lt;/dhcp&gt;
+  &lt;/ip&gt;
+&lt;/network&gt;
+    </code></pre>
+
+            <p>
+                This is an example configuration. Your actual network
+                configuration may differ.
+            </p>
+
+            <p>
+                Here are some important components:
+            </p>
+
+            <ul>
+                <li><strong>forward mode='nat':</strong> Enables NAT-based external network access.</li>
+                <li><strong>virbr0:</strong> The virtual network bridge created on the Fedora host.</li>
+                <li><strong>192.168.122.1:</strong> An example gateway address for the virtual network.</li>
+                <li><strong>DHCP range:</strong> The range of IP addresses that can be dynamically assigned to virtual
+                    machines.</li>
+            </ul>
+
+            <h3>Starting and Enabling the Default Network</h3>
+
+            <p>
+                If the default network exists but is inactive, it can be
+                started using:
+            </p>
+
+            <pre><code>
+sudo virsh net-start default
+    </code></pre>
+
+            <p>
+                To configure the network to start automatically whenever
+                libvirt is initialized, execute:
+            </p>
+
+            <pre><code>
+sudo virsh net-autostart default
+    </code></pre>
+
+            <p>
+                Verify the network status:
+            </p>
+
+            <pre><code>
+sudo virsh net-list --all
+    </code></pre>
+
+            <p>
+                If the default network is already active and configured
+                for autostart, no additional configuration is necessary.
+            </p>
+
+            <h2>Step 5: Understanding Virtual Machine Storage Pools</h2>
+
+            <p>
+                Virtual machines require virtual disks to store their
+                operating systems, applications, configuration files,
+                and other data.
+            </p>
+
+            <p>
+                Libvirt uses storage pools to organize and manage the
+                storage resources used by virtual machines.
+            </p>
+
+            <p>
+                A storage pool can be a directory on the local filesystem,
+                a dedicated disk partition, a network filesystem, or
+                another supported storage backend.
+            </p>
+
+            <h3>Inspecting Existing Storage Pools</h3>
+
+            <p>
+                Let's check which storage pools are currently configured
+                on the Fedora host.
+            </p>
+
+            <pre><code>
+sudo virsh pool-list --all
+    </code></pre>
+
+            <p>
+                A typical installation may have a storage pool named
+                <strong>default</strong>.
+            </p>
+
+            <pre><code>
+ Name      State    Autostart
+--------------------------------
+ default   active   yes
+    </code></pre>
+
+            <p>
+                The default storage pool commonly uses the directory
+                <code>/var/lib/libvirt/images</code> to store virtual
+                disk images.
+            </p>
+
+            <h3>Inspecting the Default Storage Pool</h3>
+
+            <p>
+                To inspect the configuration of the default storage pool,
+                execute:
+            </p>
+
+            <pre><code>
+sudo virsh pool-dumpxml default
+    </code></pre>
+
+            <p>
+                A directory-based storage pool may have a configuration
+                similar to the following:
+            </p>
+
+            <pre><code>
+&lt;pool type='dir'&gt;
+  &lt;name&gt;default&lt;/name&gt;
+  &lt;target&gt;
+    &lt;path&gt;/var/lib/libvirt/images&lt;/path&gt;
+  &lt;/target&gt;
+&lt;/pool&gt;
+    </code></pre>
+
+            <p>
+                This is an illustrative example. Your storage pool may
+                have a different name or location.
+            </p>
+
+            <p>
+                To check the actual directory contents, execute:
+            </p>
+
+            <pre><code>
+sudo ls -lah /var/lib/libvirt/images/
+    </code></pre>
+
+            <p>
+                This directory may contain virtual disk images such as
+                QCOW2 files.
+            </p>
+
+            <h3>Understanding Virtual Disk Formats</h3>
+
+            <p>
+                QEMU supports several virtual disk formats. Two commonly
+                used formats are:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>QCOW2:</strong> A flexible disk image format
+                    supporting features such as snapshots, compression,
+                    and thin provisioning.
+                </li>
+                <li>
+                    <strong>RAW:</strong> A simple disk image format that
+                    represents the virtual disk contents directly.
+                </li>
+            </ul>
+
+            <p>
+                For this home lab, QCOW2 is a convenient choice because
+                it supports useful disk management features and can
+                initially consume less physical storage than its
+                configured virtual capacity.
+            </p>
+
+            <h2>Step 6: Creating a Dedicated Storage Pool for the Home Lab</h2>
+
+            <p>
+                Although the default storage pool can be used for all
+                virtual machines, I prefer keeping my home lab virtual
+                disks in a separate directory.
+            </p>
+
+            <p>
+                This makes it easier to identify, organize, and manage
+                the virtual machines belonging to the cybersecurity lab.
+            </p>
+
+            <p>
+                First, create a dedicated directory:
+            </p>
+
+            <pre><code>
+sudo mkdir -p /var/lib/libvirt/images/home-lab
+    </code></pre>
+
+            <p>
+                Next, define a new libvirt storage pool named
+                <strong>home-lab</strong>:
+            </p>
+
+            <pre><code>
+sudo virsh pool-define-as \
+    home-lab \
+    dir \
+    --target /var/lib/libvirt/images/home-lab
+    </code></pre>
+
+            <p>
+                Start the newly created storage pool:
+            </p>
+
+            <pre><code>
+sudo virsh pool-start home-lab
+    </code></pre>
+
+            <p>
+                Configure the pool to start automatically:
+            </p>
+
+            <pre><code>
+sudo virsh pool-autostart home-lab
+    </code></pre>
+
+            <p>
+                Finally, verify that the storage pool is active:
+            </p>
+
+            <pre><code>
+sudo virsh pool-list --all
+    </code></pre>
+
+            <p>
+                You should now see the new <strong>home-lab</strong>
+                storage pool in the list.
+            </p>
+
+            <h2>Step 7: Verify the Home Lab Infrastructure</h2>
+
+            <p>
+                Before proceeding to virtual machine creation, let's
+                verify that the networking and storage components are
+                configured correctly.
+            </p>
+
+            <h3>Check Virtual Networks</h3>
+
+            <pre><code>
+sudo virsh net-list --all
+    </code></pre>
+
+            <h3>Check Storage Pools</h3>
+
+            <pre><code>
+sudo virsh pool-list --all
+    </code></pre>
+
+            <h3>Check Storage Pool Information</h3>
+
+            <pre><code>
+sudo virsh pool-info home-lab
+    </code></pre>
+
+            <h3>Check the Storage Directory</h3>
+
+            <pre><code>
+sudo ls -lah /var/lib/libvirt/images/home-lab/
+    </code></pre>
+
+            <p>
+                At this point, the basic virtualization infrastructure
+                should be ready for creating and managing virtual machines.
+            </p>
+
+            <h2>What's Next?</h2>
+
+            <p>
+                With KVM/QEMU, libvirt, virtual networking, and storage
+                configured, we can move on to creating the virtual
+                machines that will form our cybersecurity home lab.
+            </p>
+
+            <p>
+                In the next chapter, I will create three virtual machines:
+            </p>
+
+            <ul>
+                <li><strong>Kali Linux:</strong> For cybersecurity learning, penetration testing, and security
+                    assessment in authorized lab environments.</li>
+                <li><strong>Ubuntu:</strong> For Linux server administration, networking, and hosting applications.</li>
+                <li><strong>Windows Server 2025:</strong> For learning Windows Server administration, Active Directory,
+                    DNS, and DHCP.</li>
+            </ul>
+
+        </section>
+        <section>
+            <h2>Step 8: Planning the Virtual Machines</h2>
+
+            <p>
+                Before creating the virtual machines, let's decide how
+                much CPU, memory, and disk space each operating system
+                will receive.
+            </p>
+
+            <p>
+                Since my Fedora laptop has approximately 15 GiB of RAM,
+                I need to allocate resources carefully so that the host
+                operating system remains responsive.
+            </p>
+
+            <h3>Virtual Machine Resource Allocation</h3>
+
+            <table border="1" cellpadding="8" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Virtual Machine</th>
+                        <th>vCPUs</th>
+                        <th>RAM</th>
+                        <th>Disk</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Kali Linux</td>
+                        <td>2</td>
+                        <td>2 GiB</td>
+                        <td>40 GiB</td>
+                    </tr>
+                    <tr>
+                        <td>Ubuntu</td>
+                        <td>2</td>
+                        <td>2 GiB</td>
+                        <td>30 GiB</td>
+                    </tr>
+                    <tr>
+                        <td>Windows Server 2025</td>
+                        <td>2</td>
+                        <td>5 GiB</td>
+                        <td>80 GiB</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                These are initial allocations. I can increase or decrease
+                them depending on the workload and available resources.
+            </p>
+
+            <p>
+                I should avoid running all three virtual machines
+                simultaneously if doing so causes excessive memory
+                pressure on the Fedora host.
+            </p>
+
+            <h2>Step 9: Downloading the Operating System ISO Images</h2>
+
+            <p>
+                To install an operating system inside a virtual machine,
+                we need its installation media in the form of an ISO image.
+            </p>
+
+            <h3>Kali Linux</h3>
+
+            <p>
+                Download the installer ISO from the official Kali Linux
+                website:
+            </p>
+
+            <p>
+                <a href="https://www.kali.org/get-kali/" target="_blank" rel="noopener">
+                    https://www.kali.org/get-kali/
+                </a>
+            </p>
+
+            <h3>Ubuntu Server</h3>
+
+            <p>
+                Download the Ubuntu Server ISO from:
+            </p>
+
+            <p>
+                <a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">
+                    https://ubuntu.com/download/server
+                </a>
+            </p>
+
+            <h3>Windows Server 2025</h3>
+
+            <p>
+                Download the Windows Server 2025 evaluation ISO
+                from Microsoft's official Evaluation Center:
+            </p>
+
+            <p>
+                <a href="https://www.microsoft.com/en-us/evalcenter/" target="_blank" rel="noopener">
+                    Microsoft Evaluation Center
+                </a>
+            </p>
+
+            <p>
+                Save the downloaded ISO images in a convenient directory.
+                For example:
+            </p>
+
+            <pre><code>
+mkdir -p ~/ISO
+    </code></pre>
+
+            <p>
+                You can organize the ISO images in this directory
+                for easy access when creating virtual machines.
+            </p>
+
+            <h2>Step 10: Creating the Kali Linux Virtual Machine</h2>
+
+            <p>
+                I will start by creating a Kali Linux virtual machine.
+                Kali Linux provides a collection of tools for learning
+                cybersecurity, penetration testing, and security assessment.
+            </p>
+
+            <h3>Launching Virtual Machine Manager</h3>
+
+            <p>
+                Open Virtual Machine Manager from the Fedora application
+                menu, or launch it from the terminal:
+            </p>
+
+            <pre><code>
+virt-manager
+    </code></pre>
+
+            <p>
+                Select the QEMU/KVM connection and click the
+                <strong>Create a new virtual machine</strong> button.
+            </p>
+
+            <h3>Configuring the Virtual Machine</h3>
+
+            <ol>
+                <li>Select Local install media (ISO image).</li>
+                <li>Browse and select the downloaded Kali Linux ISO.</li>
+                <li>Select the appropriate operating system type and version.</li>
+                <li>Allocate 2 GiB of RAM.</li>
+                <li>Allocate 2 virtual CPUs.</li>
+                <li>Create a 40 GiB virtual disk.</li>
+                <li>Select the home-lab storage pool if it is available.</li>
+                <li>Configure the virtual network.</li>
+                <li>Review the configuration before starting installation.</li>
+            </ol>
+
+            <p>
+                Before completing the wizard, enable the option to
+                customize the virtual machine configuration before
+                installation, if available.
+            </p>
+
+            <p>
+                Review the virtual hardware and ensure that the VM uses
+                a suitable network interface and disk controller.
+            </p>
+
+            <h3>Installing Kali Linux</h3>
+
+            <p>
+                Start the virtual machine and follow the Kali Linux
+                installation wizard.
+            </p>
+
+            <p>
+                During installation:
+            </p>
+
+            <ol>
+                <li>Select the installation language.</li>
+                <li>Configure the location and keyboard layout.</li>
+                <li>Configure the hostname.</li>
+                <li>Create a user account and password.</li>
+                <li>Configure disk partitioning.</li>
+                <li>Install the base system and selected software.</li>
+                <li>Install the bootloader when prompted.</li>
+            </ol>
+
+            <p>
+                Once the installation finishes, restart the virtual
+                machine and remove or detach the installation ISO
+                if necessary.
+            </p>
+
+            <p>
+                Log in and update the system:
+            </p>
+
+            <pre><code>
+sudo apt update
+sudo apt full-upgrade -y
+    </code></pre>
+
+            <h2>Step 11: Creating the Ubuntu Virtual Machine</h2>
+
+            <p>
+                Next, I will create an Ubuntu Server virtual machine.
+                This machine will serve as my Linux server environment
+                for learning system administration, networking,
+                and application hosting.
+            </p>
+
+            <h3>Configuring the Virtual Machine</h3>
+
+            <p>
+                Open Virtual Machine Manager and select
+                <strong>Create a new virtual machine</strong>.
+            </p>
+
+            <ol>
+                <li>Select Local install media (ISO image).</li>
+                <li>Select the downloaded Ubuntu Server ISO.</li>
+                <li>Choose the appropriate Ubuntu operating system version.</li>
+                <li>Allocate 2 GiB of RAM.</li>
+                <li>Allocate 2 virtual CPUs.</li>
+                <li>Create a 30 GiB virtual disk.</li>
+                <li>Select the home-lab storage pool.</li>
+                <li>Configure the virtual network.</li>
+                <li>Review the configuration and start installation.</li>
+            </ol>
+
+            <h3>Installing Ubuntu Server</h3>
+
+            <p>
+                Follow the Ubuntu Server installation wizard.
+            </p>
+
+            <p>
+                During installation:
+            </p>
+
+            <ol>
+                <li>Select the language and keyboard layout.</li>
+                <li>Configure the network settings.</li>
+                <li>Configure storage and disk partitioning.</li>
+                <li>Enter the server hostname.</li>
+                <li>Create an administrator account.</li>
+                <li>Select additional software or server components if required.</li>
+                <li>Complete the installation.</li>
+            </ol>
+
+            <p>
+                After installation, restart the virtual machine and
+                log in using the account created during setup.
+            </p>
+
+            <p>
+                Update Ubuntu:
+            </p>
+
+            <pre><code>
+sudo apt update
+sudo apt upgrade -y
+    </code></pre>
+
+            <p>
+                If I intend to administer this server remotely, I can
+                install and enable the OpenSSH server:
+            </p>
+
+            <pre><code>
+sudo apt install openssh-server
+sudo systemctl enable --now ssh
+    </code></pre>
+
+            <h2>Step 12: Creating the Windows Server 2025 Virtual Machine</h2>
+
+            <p>
+                The final virtual machine will run Windows Server 2025.
+                I will use it to learn Windows Server administration,
+                Active Directory, DNS, DHCP, and other enterprise
+                infrastructure services.
+            </p>
+
+            <h3>Configuring the Virtual Machine</h3>
+
+            <p>
+                Open Virtual Machine Manager and create another
+                virtual machine using the Windows Server 2025 ISO.
+            </p>
+
+            <ol>
+                <li>Select Local install media (ISO image).</li>
+                <li>Browse and select the Windows Server 2025 ISO.</li>
+                <li>Select the appropriate Windows operating system version.</li>
+                <li>Allocate 5 GiB of RAM.</li>
+                <li>Allocate 2 virtual CPUs.</li>
+                <li>Create an 80 GiB virtual disk.</li>
+                <li>Select the home-lab storage pool.</li>
+                <li>Configure the virtual network.</li>
+                <li>Review the virtual machine configuration.</li>
+            </ol>
+
+            <h3>Configuring UEFI and TPM</h3>
+
+            <p>
+                For a modern Windows Server installation, review the
+                virtual machine firmware settings.
+            </p>
+
+            <p>
+                Where supported, configure:
+            </p>
+
+            <ul>
+                <li>UEFI firmware instead of legacy BIOS.</li>
+                <li>A virtual TPM 2.0 device.</li>
+                <li>A suitable virtual disk controller.</li>
+                <li>An appropriate network adapter.</li>
+            </ul>
+
+            <p>
+                The virtual TPM device can be added through the
+                virtual hardware configuration if the required
+                software and TPM emulator are installed.
+            </p>
+
+            <p>
+                Windows Server 2025 installation requirements and
+                hardware compatibility should be checked against
+                Microsoft's documentation.
+            </p>
+
+            <h3>Installing Windows Server 2025</h3>
+
+            <p>
+                Start the virtual machine and follow the Windows
+                Server installation wizard.
+            </p>
+
+            <ol>
+                <li>Select the language, time and keyboard settings.</li>
+                <li>Start the Windows Server installation.</li>
+                <li>Select the appropriate edition.</li>
+                <li>Accept the license terms.</li>
+                <li>Select the installation type.</li>
+                <li>Choose the virtual disk as the installation destination.</li>
+                <li>Complete the installation.</li>
+                <li>Set the Administrator password when prompted.</li>
+            </ol>
+
+            <p>
+                If the Windows installer cannot detect the virtual disk
+                or network adapter, the appropriate VirtIO drivers may
+                need to be loaded from the Fedora VirtIO driver ISO.
+            </p>
+
+            <p>
+                After installation, log in and install any required
+                drivers and updates.
+            </p>
+
+            <h2>Step 13: Verifying the Virtual Machines</h2>
+
+            <p>
+                Once all three operating systems have been installed,
+                I can use libvirt's command-line tools to inspect
+                and manage the virtual machines.
+            </p>
+
+            <h3>List All Virtual Machines</h3>
+
+            <pre><code>
+sudo virsh list --all
+    </code></pre>
+
+            <p>
+                The output should look similar to:
+            </p>
+
+            <pre><code>
+ Id   Name                  State
+--------------------------------------
+ -    kali                  shut off
+ -    ubuntu                shut off
+ -    windows-server-2025   shut off
+    </code></pre>
+
+            <p>
+                The VMs may show as shut off because they have not
+                been started yet.
+            </p>
+
+            <h3>Inspect Virtual Machine Information</h3>
+
+            <p>
+                To inspect the resource allocation of each VM:
+            </p>
+
+            <pre><code>
+sudo virsh dominfo kali
+sudo virsh dominfo ubuntu
+sudo virsh dominfo windows-server-2025
+    </code></pre>
+
+            <h3>Inspect Virtual Disk Configuration</h3>
+
+            <p>
+                To identify the virtual disk images associated with
+                each machine:
+            </p>
+
+            <pre><code>
+sudo virsh domblklist kali
+sudo virsh domblklist ubuntu
+sudo virsh domblklist windows-server-2025
+    </code></pre>
+
+            <h3>Start the Virtual Machines</h3>
+
+            <p>
+                Start Kali Linux:
+            </p>
+
+            <pre><code>
+sudo virsh start kali
+    </code></pre>
+
+            <p>
+                Start Ubuntu:
+            </p>
+
+            <pre><code>
+sudo virsh start ubuntu
+    </code></pre>
+
+            <p>
+                Start Windows Server:
+            </p>
+
+            <pre><code>
+sudo virsh start windows-server-2025
+    </code></pre>
+
+            <p>
+                Check which virtual machines are currently running:
+            </p>
+
+            <pre><code>
+sudo virsh list
+    </code></pre>
+
+            <h3>Shutting Down Virtual Machines</h3>
+
+            <p>
+                To request a graceful shutdown of a virtual machine:
+            </p>
+
+            <pre><code>
+sudo virsh shutdown kali
+sudo virsh shutdown ubuntu
+sudo virsh shutdown windows-server-2025
+    </code></pre>
+
+            <p>
+                The shutdown command requests the guest operating
+                system to shut down gracefully. It may require
+                the guest operating system to have the appropriate
+                ACPI support and services enabled.
+            </p>
+
+            <h2>Step 14: Understanding Virtual Machine Networking</h2>
+
+            <p>
+                With all three virtual machines installed, I can
+                begin experimenting with network communication
+                between them.
+            </p>
+
+            <p>
+                Initially, I can use the default NAT network to
+                provide internet access to the virtual machines.
+            </p>
+
+            <p>
+                For cybersecurity exercises, I should consider
+                creating a separate isolated virtual network.
+                This allows me to conduct controlled experiments
+                without exposing vulnerable lab systems to my
+                physical network.
+            </p>
+
+            <p>
+                I should avoid using bridged networking for
+                intentionally vulnerable machines unless I
+                understand and have secured the network exposure.
+            </p>
+
+            <h2>Step 15: Taking Virtual Machine Snapshots</h2>
+
+            <p>
+                Before making significant configuration changes,
+                installing unfamiliar software, or performing
+                cybersecurity exercises, it is useful to take
+                a virtual machine snapshot.
+            </p>
+
+            <p>
+                A snapshot can capture the state of a virtual
+                machine and provide a convenient rollback point.
+            </p>
+
+            <p>
+                For example, to create a snapshot of Kali Linux:
+            </p>
+
+            <pre><code>
+sudo virsh snapshot-create-as \
+    kali \
+    "initial-setup" \
+    "Kali Linux after initial installation"
+    </code></pre>
+
+            <p>
+                List the available snapshots:
+            </p>
+
+            <pre><code>
+sudo virsh snapshot-list kali
+    </code></pre>
+
+            <p>
+                Snapshots are useful for experimentation, but they
+                are not a substitute for independent backups.
+                In particular, external files and important data
+                should be backed up separately.
+            </p>
+
+            <h2>Step 16: Final Home Lab Overview</h2>
+
+            <p>
+                After completing the installation and configuration,
+                my basic cybersecurity home lab consists of the
+                following components:
+            </p>
+
+            <h3>Host Machine</h3>
+
+            <ul>
+                <li>Operating System: Fedora Linux 45</li>
+                <li>Hypervisor: KVM</li>
+                <li>Virtualization Software: QEMU</li>
+                <li>Management Layer: libvirt</li>
+                <li>Graphical Management Tool: Virtual Machine Manager</li>
+            </ul>
+
+            <h3>Virtual Machines</h3>
+
+            <ul>
+                <li>
+                    <strong>Kali Linux:</strong>
+                    Cybersecurity learning and penetration testing.
+                </li>
+                <li>
+                    <strong>Ubuntu Server:</strong>
+                    Linux administration, networking and application hosting.
+                </li>
+                <li>
+                    <strong>Windows Server 2025:</strong>
+                    Windows administration, Active Directory, DNS and DHCP.
+                </li>
+            </ul>
+
+            <h3>Virtualization Infrastructure</h3>
+
+            <ul>
+                <li>libvirt virtual networking.</li>
+                <li>Default NAT network for internet connectivity.</li>
+                <li>Dedicated home-lab storage pool.</li>
+                <li>QCOW2 virtual disk images where appropriate.</li>
+                <li>Virtual machine snapshots for experimentation.</li>
+            </ul>
+
+            <h2>Conclusion</h2>
+
+            <p>
+                Building this home lab has given me an opportunity
+                to explore Linux virtualization, KVM/QEMU, libvirt,
+                and virtual machine management on Fedora.
+            </p>
+
+            <p>
+                By combining Kali Linux, Ubuntu Server, and
+                Windows Server 2025, I now have an environment
+                in which I can learn Linux administration,
+                Windows infrastructure, networking, and
+                cybersecurity fundamentals.
+            </p>
+
+            <p>
+                This is only the beginning. I can expand this
+                environment over time by introducing Active
+                Directory domains, DNS and DHCP services,
+                firewall configurations, network monitoring,
+                and intentionally vulnerable systems in
+                isolated lab networks.
+            </p>
+
+            <p>
+                The goal is to build a practical learning
+                environment where I can experiment, troubleshoot,
+                and develop hands-on technical skills without
+                affecting production systems or networks.
+            </p>
+        </section>
     </main>
 </body>
 
