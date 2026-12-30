@@ -3,32 +3,74 @@
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-        content="Technical blogs, tutorials, and hands-on projects covering Linux, networking, virtualization, and cybersecurity.">
+        content="Explore practical Linux tutorials, cybersecurity home labs, networking guides, Fedora Linux, virtualization, and system administration projects.">
 
-    <title>Technical Blogs by Alok</title>
+    <meta name="robots" content="index, follow">
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="canonical" href="https://yourdomain.com/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Technical Blogs by Alok">
+    <meta property="og:description"
+        content="Practical tutorials on Linux, networking, virtualization, and cybersecurity.">
+    <meta property="og:url" content="https://yourdomain.com/">
+    <meta property="og:image" content="https://yourdomain.com/images/blog-preview.jpg">
+
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Linux, Networking & Cybersecurity Tutorials | Alok</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
 </head>
 
 <body>
 
+    <!-- Skip Navigation -->
+    <a class="skip-link" href="#main-content">
+        Skip to main content
+    </a>
+
+    <!-- Header -->
     <header>
-        <nav class="navbar">
+
+        <nav class="navbar" aria-label="Main navigation">
+
             <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="posts/first-post.html">Posts</a></li>
+                <li>
+                    <a href="/" aria-current="page">
+                        Home
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/about.html">
+                        About
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/posts/first-post.html">
+                        Posts
+                    </a>
+                </li>
             </ul>
+
         </nav>
+
     </header>
 
-    <main>
+    <!-- Main Content -->
+    <main id="main-content">
 
-        <!-- Hero Section -->
+        <!-- Hero -->
         <section class="hero">
+
             <h1>Welcome to My Technical Blog</h1>
 
             <p>
@@ -36,17 +78,20 @@
                 and cybersecurity through hands-on projects
                 and practical tutorials.
             </p>
+
         </section>
 
-        <!-- Introduction Section -->
-        <section class="introduction">
-            <h2>About This Blog</h2>
+        <!-- Introduction -->
+        <section class="introduction" aria-labelledby="about-heading">
+
+            <h2 id="about-heading">
+                About This Blog
+            </h2>
 
             <p>
-                This blog is where I document my technical
-                learning journey, share practical experiments,
-                and write tutorials based on my hands-on
-                experience with different technologies.
+                This blog documents my technical learning
+                journey, practical experiments, and
+                hands-on tutorials.
             </p>
 
             <p>
@@ -54,21 +99,28 @@
                 administration, cybersecurity, networking,
                 virtualization, and system administration.
             </p>
+
         </section>
 
-        <!-- Latest Posts Section -->
-        <section class="posts">
-            <h2>Latest Posts</h2>
+        <!-- Latest Posts -->
+        <section class="posts" aria-labelledby="posts-heading">
+
+            <h2 id="posts-heading">
+                Latest Posts
+            </h2>
 
             <article class="post-card">
 
                 <h3>
-                    How to Set Up a Simple Cybersecurity
-                    Home Lab: A Beginner's Guide
+                    <a href="/posts/first-post.html">
+                        How to Set Up a Simple Cybersecurity
+                        Home Lab: A Beginner's Guide
+                    </a>
                 </h3>
 
                 <p class="post-meta">
-                    Category: Cybersecurity | Beginner Tutorial
+                    Category: Cybersecurity |
+                    Beginner Tutorial
                 </p>
 
                 <p>
@@ -84,18 +136,63 @@
                     Server 2025 virtual machines.
                 </p>
 
-                <a href="posts/first-post.html">
-                    Read More &rarr;
+                <a href="/posts/first-post.html">
+                    Read the complete tutorial
                 </a>
 
             </article>
 
         </section>
 
+        <section class="posts" aria-labelledby="posts-heading">
+
+
+            <article class="post-card">
+
+                <h3>
+                    <a href="/posts/second-post.html">
+                        Linux Networking: Listing Available
+                        Virtual Machines with virsh
+                    </a>
+                </h3>
+
+                <p class="post-meta">
+                    Category: Linux Networking |
+                    Virtualization Tutorial
+                </p>
+
+                <p>
+                    Learn how to list and inspect virtual machines
+                    managed by libvirt using the virsh command-line
+                    utility on Fedora Linux.
+                </p>
+
+                <p>
+                    This recap explains the output of the
+                    <code>virsh list --all</code> command,
+                    including virtual machine names, IDs,
+                    and their current states.
+                </p>
+
+                <a href="/posts/second-post.html">
+                    Read the complete tutorial
+                </a>
+
+            </article>
+
+        </section>
+
+
     </main>
 
+    <!-- Footer -->
     <footer>
-        <p>&copy; 2026 Technical Blogs by Alok. All rights reserved.</p>
+
+        <p>
+            &copy; 2026 Technical Blogs by Alok.
+            All rights reserved.
+        </p>
+
     </footer>
 
 </body>

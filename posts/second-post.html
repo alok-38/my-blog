@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Learn how to list all virtual machines managed by libvirt in Linux using the virsh command-line utility.">
+
+    <meta name="keywords"
+        content="Linux networking, KVM, QEMU, libvirt, virsh, virtual machines, Linux virtualization">
+
+    <meta name="author" content="">
+
+    <title>Linux Networking: Listing Virtual Machines with virsh</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../about.html">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <article>
+            <header>
+                <h1>Linux Networking</h1>
+                <h2>Recap: Listing Available Virtual Machines</h2>
+
+                <p class="post-date">
+                    <time datetime="2026-12-30">December 30, 2026</time>
+                </p>
+            </header>
+
+            <section>
+                <p>
+                    To view a list of all virtual machines managed by
+                    <strong>libvirt</strong>, use the
+                    <code>virsh list --all</code> command.
+                </p>
+
+                <h3>Command</h3>
+
+                <pre><code class="language-bash">sudo virsh list --all</code></pre>
+
+                <h3>Example Output</h3>
+
+                <pre><code class="language-text"> Id   Name                  State
+--------------------------------------
+ -    kali                  shut off
+ -    ubuntu                shut off
+ -    windows-server-2025   shut off</code></pre>
+
+                <h3>Understanding the Output</h3>
+
+                <ul>
+                    <li>
+                        <strong>Id:</strong>
+                        The numerical ID assigned to a running virtual machine.
+                        Inactive virtual machines display a hyphen (-).
+                    </li>
+                    <li>
+                        <strong>Name:</strong>
+                        The name assigned to the virtual machine.
+                    </li>
+                    <li>
+                        <strong>State:</strong>
+                        The current state of the virtual machine,
+                        such as running or shut off.
+                    </li>
+                </ul>
+
+                <p>
+                    The <code>--all</code> option displays both running
+                    and inactive virtual machines. In this example,
+                    all three virtual machines are currently powered off.
+                </p>
+            </section>
+
+            <section>
+                <h2>Exploring the Virtual Network Architecture</h2>
+
+                <p>
+                    All three virtual machines (Kali, Ubuntu, and
+                    Windows Server 2025) are hosted on my Fedora
+                    machine using <strong>KVM/QEMU with libvirt</strong>.
+                </p>
+
+                <p>
+                    Since these virtual machines are managed by libvirt,
+                    I can inspect their virtual network configuration
+                    directly from the Fedora host.
+                </p>
+
+                <h3>What We Need to Investigate</h3>
+
+                <p>
+                    Before exploring the network configuration,
+                    we should understand five important components:
+                </p>
+
+                <ol>
+                    <li>
+                        <strong>Virtual Networks:</strong>
+                        Identify the virtual networks configured in libvirt.
+                    </li>
+                    <li>
+                        <strong>VM Network Interfaces:</strong>
+                        Inspect the network interfaces attached to each
+                        virtual machine.
+                    </li>
+                    <li>
+                        <strong>Linux Bridges and Virtual Switches:</strong>
+                        Identify the bridges and virtual switching
+                        components connecting the VMs.
+                    </li>
+                    <li>
+                        <strong>NAT, DHCP, and IP Address Allocation:</strong>
+                        Understand how network address translation,
+                        DHCP services, and IP address allocation work.
+                    </li>
+                    <li>
+                        <strong>Host-to-VM Connectivity:</strong>
+                        Test network connectivity between the Fedora
+                        host and the virtual machines.
+                    </li>
+                </ol>
+
+                <p>
+                    We will investigate each component step by step,
+                    using Linux networking commands and libvirt utilities
+                    from the Fedora host.
+                </p>
+            </section>
+
+            <footer>
+                <p>
+                    <strong>Key Takeaway:</strong>
+                    Use <code>sudo virsh list --all</code> to view all
+                    virtual machines managed by libvirt, regardless
+                    of whether they are running or powered off.
+                </p>
+            </footer>
+        </article>
+    </main>
+</body>
+
+</html>
