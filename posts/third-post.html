@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Exploring how to replicate a Hack The Box Pro Labs-style cybersecurity training infrastructure locally using Fedora Linux, KVM, QEMU, libvirt, and open-source security tools.">
+
+    <meta name="keywords"
+        content="Fedora Linux, Hack The Box, HTB Pro Labs, KVM, QEMU, libvirt, virsh, cybersecurity lab, penetration testing, Active Directory, virtual machines">
+
+    <meta name="author" content="">
+
+    <title>Linux Networking: Building a Local Hack The Box-Style Infrastructure</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../about.html">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <article>
+
+            <header>
+                <h1>Building a Local Hack The Box-Style Cybersecurity Infrastructure</h1>
+
+                <h2>Exploring alternatives to expensive cybersecurity training platforms</h2>
+
+                <p class="post-date">
+                    <time datetime="2026-12-31">December 31, 2026</time>
+                </p>
+            </header>
+
+            <section>
+                <h2>Here's why</h2>
+
+                <p>
+                    I've been considering signing up for Hack The Box (HTB)
+                    to improve my penetration testing and cybersecurity
+                    skills. However, after looking into its subscription
+                    options, particularly the Pro Labs offering, I decided
+                    against committing to a recurring subscription for now.
+                </p>
+
+                <p>
+                    The Pro Labs environment particularly caught my attention.
+                    Unlike standalone vulnerable machines, it provides an
+                    interconnected infrastructure where multiple machines,
+                    network segments, and enterprise services work together
+                    to simulate realistic corporate environments.
+                </p>
+
+                <p>
+                    This is precisely the kind of environment I want to
+                    experiment with. However, spending approximately $45
+                    every month is currently outside my budget.
+                </p>
+
+                <p>
+                    Rather than abandoning the idea, I started exploring
+                    whether I could build something similar using the
+                    hardware and resources I already have.
+                </p>
+            </section>
+
+            <section>
+                <h2>What am I thinking now?</h2>
+
+                <p>
+                    I'm exploring the possibility of building a self-hosted
+                    cybersecurity training infrastructure on my laptop
+                    running Fedora Linux.
+                </p>
+
+                <p>
+                    The idea is to create an isolated virtual environment
+                    that resembles an enterprise network, complete with
+                    Windows and Linux machines, Active Directory,
+                    vulnerable applications, internal network services,
+                    and multiple network segments.
+                </p>
+
+                <p>
+                    Essentially, I want to recreate the technical experience
+                    of working inside an HTB-style Pro Lab without depending
+                    on an external platform.
+                </p>
+            </section>
+
+            <section>
+                <h2>My current hardware specifications</h2>
+
+                <p>
+                    Before deciding on the architecture, I need to consider
+                    the limitations of my existing hardware.
+                </p>
+
+                <ul>
+                    <li>Operating System: Fedora Linux</li>
+                    <li>Storage: 1 TB SSD</li>
+                    <li>Memory: 16 GB RAM</li>
+                    <li>Processor: Hardware virtualization enabled</li>
+                    <li>Virtualization support: Intel VT-x or AMD-V</li>
+                </ul>
+
+                <p>
+                    Although these specifications are not particularly
+                    powerful for running a complete enterprise environment,
+                    they should be sufficient for building a reasonably
+                    capable laboratory using lightweight virtual machines
+                    and containers.
+                </p>
+
+                <p>
+                    I will need to be careful with memory allocation and
+                    avoid running too many resource-intensive virtual
+                    machines simultaneously.
+                </p>
+            </section>
+
+            <section>
+                <h2>Proposed virtualization infrastructure</h2>
+
+                <p>
+                    My initial approach is to use KVM and QEMU, managed
+                    through libvirt. This combination provides a
+                    virtualization environment that integrates well
+                    with Fedora Linux.
+                </p>
+
+                <p>
+                    The tools I intend to use include:
+                </p>
+
+                <ul>
+                    <li><strong>KVM:</strong> Hardware-assisted virtualization.</li>
+                    <li><strong>QEMU:</strong> Virtual machine emulation and execution.</li>
+                    <li><strong>libvirt:</strong> Virtualization management layer.</li>
+                    <li><strong>virsh:</strong> Command-line interface for managing virtual machines.</li>
+                    <li><strong>virt-manager:</strong> Graphical interface for managing virtual machines.</li>
+                    <li><strong>Podman:</strong> Container management for lightweight vulnerable applications and
+                        services.</li>
+                </ul>
+
+                <p>
+                    One of the primary requirements is proper network
+                    segmentation. I don't want every virtual machine
+                    connected to the same network.
+                </p>
+
+                <p>
+                    Instead, I want separate virtual networks for
+                    infrastructure services, vulnerable machines,
+                    attacker workstations, and management services.
+                    Communication between these networks should be
+                    controlled through a virtual router and firewall.
+                </p>
+            </section>
+
+            <section>
+                <h2>What should the laboratory contain?</h2>
+
+                <h3>1. Attacker workstation</h3>
+
+                <p>
+                    A dedicated Kali Linux virtual machine will serve
+                    as the primary penetration testing workstation.
+                    It will contain tools for network discovery,
+                    enumeration, vulnerability assessment, web
+                    application testing, and Active Directory security
+                    assessment.
+                </p>
+
+                <p>
+                    Some of the tools I intend to use include Nmap,
+                    Burp Suite, Metasploit, Impacket, BloodHound,
+                    NetExec, Wireshark, Gobuster, ffuf, and
+                    John the Ripper.
+                </p>
+
+                <h3>2. Active Directory environment</h3>
+
+                <p>
+                    An important part of the laboratory will be an
+                    Active Directory environment consisting of a
+                    Windows Server domain controller and one or
+                    more domain-joined Windows clients.
+                </p>
+
+                <p>
+                    This should allow me to understand enterprise
+                    authentication, DNS, LDAP, Kerberos, SMB,
+                    domain administration, privilege escalation,
+                    and common Active Directory security weaknesses.
+                </p>
+
+                <h3>3. Vulnerable Linux machines</h3>
+
+                <p>
+                    I also want to include intentionally vulnerable
+                    Linux machines to practise service enumeration,
+                    exploitation, privilege escalation, and
+                    post-exploitation techniques.
+                </p>
+
+                <p>
+                    Projects such as Metasploitable and other
+                    deliberately vulnerable environments could
+                    provide useful starting points.
+                </p>
+
+                <h3>4. Vulnerable web applications</h3>
+
+                <p>
+                    Web application security is another area I want
+                    to explore. OWASP Juice Shop and DVWA are
+                    potential candidates for this part of the lab.
+                </p>
+
+                <p>
+                    These applications provide opportunities to
+                    practise common web security testing techniques
+                    in a controlled environment.
+                </p>
+
+                <h3>5. Enterprise network simulation</h3>
+
+                <p>
+                    Eventually, I want to connect these individual
+                    components into a larger simulated enterprise
+                    environment.
+                </p>
+
+                <p>
+                    This would involve multiple network segments,
+                    internal services, domain controllers, file
+                    servers, Linux systems, and vulnerable hosts.
+                    The objective is to create realistic attack paths
+                    that require understanding the relationships
+                    between different systems.
+                </p>
+            </section>
+
+            <section>
+                <h2>Exploring existing open-source projects</h2>
+
+                <p>
+                    Rather than building everything from scratch,
+                    I plan to investigate existing open-source
+                    cybersecurity lab projects.
+                </p>
+
+                <ul>
+                    <li>
+                        <a href="https://github.com/Orange-Cyberdefense/GOAD">
+                            Game of Active Directory (GOAD)
+                        </a>
+                        - A deliberately vulnerable Active Directory
+                        environment designed for security training.
+                    </li>
+
+                    <li>
+                        <a href="https://owasp.org/www-project-juice-shop/">
+                            OWASP Juice Shop
+                        </a>
+                        - An intentionally vulnerable web application.
+                    </li>
+
+                    <li>
+                        <a href="https://www.kali.org/">
+                            Kali Linux
+                        </a>
+                        - A Linux distribution designed for penetration
+                        testing and security auditing.
+                    </li>
+
+                    <li>
+                        <a href="https://www.metasploit.com/">
+                            Metasploit Framework
+                        </a>
+                        - A framework for penetration testing and
+                        vulnerability validation.
+                    </li>
+                </ul>
+
+                <p>
+                    GOAD particularly interests me because it provides
+                    a more realistic Active Directory environment
+                    instead of relying exclusively on individual
+                    vulnerable machines.
+                </p>
+
+                <p>
+                    However, I will need to investigate its resource
+                    requirements and determine whether a reduced
+                    deployment is practical with 16 GB of RAM.
+                </p>
+            </section>
+
+            <section>
+                <h2>Managing virtual machines using virsh</h2>
+
+                <p>
+                    Since the proposed infrastructure will depend
+                    heavily on libvirt, becoming comfortable with
+                    the virsh command-line utility is essential.
+                </p>
+
+                <p>
+                    For example, to list all virtual machines
+                    registered with libvirt, regardless of whether
+                    they are running or powered off, I can execute:
+                </p>
+
+                <pre><code>sudo virsh list --all</code></pre>
+
+                <p>
+                    To display only currently running virtual machines:
+                </p>
+
+                <pre><code>sudo virsh list</code></pre>
+
+                <p>
+                    To inspect the configuration of a particular
+                    virtual machine:
+                </p>
+
+                <pre><code>sudo virsh dumpxml VM_NAME</code></pre>
+
+                <p>
+                    To start a virtual machine:
+                </p>
+
+                <pre><code>sudo virsh start VM_NAME</code></pre>
+
+                <p>
+                    To shut down a virtual machine gracefully:
+                </p>
+
+                <pre><code>sudo virsh shutdown VM_NAME</code></pre>
+
+                <p>
+                    These commands will become particularly useful
+                    when managing multiple machines and automating
+                    laboratory operations.
+                </p>
+            </section>
+
+            <section>
+                <h2>Security and network isolation</h2>
+
+                <p>
+                    One aspect I don't want to overlook is the
+                    security of the host system itself.
+                </p>
+
+                <p>
+                    Since some of these virtual machines will
+                    intentionally contain vulnerable services,
+                    they must not be exposed directly to my
+                    home network or the public internet.
+                </p>
+
+                <p>
+                    I intend to use isolated libvirt virtual
+                    networks and introduce controlled routing
+                    between the different laboratory segments.
+                    Management access should remain separate
+                    from the attacker and vulnerable networks.
+                </p>
+
+                <p>
+                    Snapshots will also be important. Before
+                    experimenting with an attack scenario,
+                    I should be able to save the current state
+                    of a virtual machine and restore it when
+                    necessary.
+                </p>
+            </section>
+
+            <section>
+                <h2>What I want to achieve eventually</h2>
+
+                <p>
+                    My long-term objective is to have a personal
+                    cybersecurity training environment that
+                    supports the following activities:
+                </p>
+
+                <ul>
+                    <li>Network discovery and service enumeration.</li>
+                    <li>Linux and Windows privilege escalation.</li>
+                    <li>Active Directory security assessment.</li>
+                    <li>Web application penetration testing.</li>
+                    <li>Internal network discovery and pivoting.</li>
+                    <li>Enterprise network attack-path analysis.</li>
+                    <li>Capture The Flag exercises.</li>
+                    <li>Red-team and blue-team simulations.</li>
+                    <li>Virtual machine snapshots and environment resets.</li>
+                    <li>Automated deployment using Bash and Ansible.</li>
+                </ul>
+
+                <p>
+                    I understand that a locally hosted environment
+                    cannot reproduce every aspect of the official
+                    Hack The Box platform, including its proprietary
+                    infrastructure, hosted machines, scoring,
+                    and learning experience.
+                </p>
+
+                <p>
+                    Nevertheless, building the underlying
+                    infrastructure myself should be a valuable
+                    learning experience in its own right.
+                </p>
+            </section>
+
+            <section>
+                <h2>What's next?</h2>
+
+                <p>
+                    My immediate priority is to get the virtualization
+                    infrastructure working properly on Fedora Linux.
+                </p>
+
+                <p>
+                    Once KVM, QEMU, libvirt, and virt-manager are
+                    configured, I can start creating isolated
+                    virtual networks and deploying the initial
+                    attacker and target machines.
+                </p>
+
+                <p>
+                    From there, I can gradually expand the
+                    environment into a more complex enterprise
+                    network without overwhelming the available
+                    hardware resources.
+                </p>
+
+                <p>
+                    I would also like to document the entire
+                    process, including installation commands,
+                    network configurations, troubleshooting,
+                    and lessons learned along the way.
+                </p>
+
+                <p>
+                    This will hopefully turn into a series of
+                    practical articles covering the construction
+                    of a self-hosted cybersecurity laboratory
+                    using Fedora Linux and open-source software.
+                </p>
+            </section>
+
+            <footer>
+                <p>
+                    <strong>Key Takeaway:</strong>
+                    A reasonably capable HTB-style cybersecurity
+                    laboratory can be built locally using Fedora,
+                    KVM, QEMU, libvirt, isolated virtual networks,
+                    and deliberately vulnerable machines.
+                    The main challenge is not installing the tools;
+                    it is designing an efficient, realistic, and
+                    secure infrastructure that works within the
+                    limitations of 16 GB RAM and a 1 TB SSD.
+                </p>
+            </footer>
+
+        </article>
+    </main>
+</body>
+
+</html>
